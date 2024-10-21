@@ -1,54 +1,121 @@
-import { ArrowUpIcon, ArrowDownIcon } from "@heroicons/react/24/solid";
-import { cn, formatPercentage } from "@/lib/utils";
+'use client';
+
+import { cn } from '@/lib/utils';
+import { ArrowUpIcon, ArrowDownIcon, MinusIcon } from 'lucide-react';
 
 interface StatsCardProps {
   title: string;
-  value: string;
-  change: number;
+  value: string | number;
+  change?: number;
   changeLabel?: string;
   icon?: React.ReactNode;
+  format?: 'number' | 'currency' | 'percentage';
 }
 
 export function StatsCard({
   title,
   value,
   change,
-  changeLabel = "vs last period",
+  changeLabel = 'vs last period',
   icon,
+  format = 'number',
 }: StatsCardProps) {
-  const isPositive = change >= 0;
+  const formatValue = (val: string | number): string => {
+    if (typeof val === 'string') return val;
+    
+    switch (format) {
+      case 'currency':
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0,
+        }).format(val);
+      case 'percentage':
+        return `${val.toFixed(1)}%`;
+      case 'number':
+      default:
+        return new Intl.NumberFormat('en-US').format(val);
+    }
+  };
+
+  const getChangeIndicator = () => {
+    if (change === undefined || change === null) return null;
+    
+    // Handle edge case where change is exactly 0
+    if (change === 0) {
+      return {
+        icon: <MinusIcon className="w-4 h-4" />,
+        color: 'text-gray-500',
+        bgColor: 'bg-gray-100',
+      };
+    }
+    
+    // Handle NaN or Infinity cases
+    if (!isFinite(change)) {
+      return {
+        icon: <MinusIcon className="w-4 h-4" />,
+        color: 'text-gray-500',
+        bgColor: 'bg-gray-100',
+      };
+    }
+
+    if (change > 0) {
+      return {
+        icon: <ArrowUpIcon className="w-4 h-4" />,
+        color: 'text-green-600',
+        bgColor: 'bg-green-100',
+      };
+    }
+
+    return {
+      icon: <ArrowDownIcon className="w-4 h-4" />,
+      color: 'text-red-600',
+      bgColor: 'bg-red-100',
+    };
+  };
+
+  const formatChangeValue = (val: number): string => {
+    if (!isFinite(val)) return 'N/A';
+    const absVal = Math.abs(val);
+    const sign = val > 0 ? '+' : val < 0 ? '-' : '';
+    return `${sign}${absVal.toFixed(1)}%`;
+  };
+
+  const changeIndicator = getChangeIndicator();
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-gray-500">{title}</span>
         {icon && (
-          <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
+          <div className="p-2 bg-gray-100 rounded-lg">
             {icon}
           </div>
         )}
       </div>
+      
       <div className="mt-4">
-        <span className="text-3xl font-bold text-gray-900">{value}</span>
+        <span className="text-3xl font-bold text-gray-900">
+          {formatValue(value)}
+        </span>
       </div>
-      <div className="mt-4 flex items-center gap-2">
-        <div
-          className={cn(
-            "flex items-center gap-1 px-2 py-1 rounded-full text-sm font-medium",
-            isPositive
-              ? "bg-green-50 text-green-700"
-              : "bg-red-50 text-red-700"
-          )}
-        >
-          {isPositive ? (
-            <ArrowUpIcon className="w-3 h-3" />
-          ) : (
-            <ArrowDownIcon className="w-3 h-3" />
-          )}
-          <span>{formatPercentage(change)}</span>
+
+      {changeIndicator && change !== undefined && (
+        <div className="mt-4 flex items-center gap-2">
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium',
+              changeIndicator.bgColor,
+              changeIndicator.color
+            )}
+          >
+            {changeIndicator.icon}
+            {formatChangeValue(change)}
+          </span>
+          <span className="text-xs text-gray-500">{changeLabel}</span>
         </div>
-        <span className="text-sm text-gray-500">{changeLabel}</span>
-      </div>
+      )}
     </div>
   );
 }

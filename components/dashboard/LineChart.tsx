@@ -1,121 +1,135 @@
 'use client';
 
-import {
-  LineChart as RechartsLineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from 'recharts';
+import { useEffect, useRef } from 'react';
+import { revenueData } from '@/lib/mockData';
 
-export interface DataPoint {
-  name: string;
-  value: number;
-  previousValue?: number;
-}
+export default function LineChart() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-interface LineChartProps {
-  data: DataPoint[];
-  title: string;
-  showComparison?: boolean;
-  valuePrefix?: string;
-  color?: string;
-  comparisonColor?: string;
-}
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-export function LineChart({
-  data,
-  title,
-  showComparison = false,
-  valuePrefix = '',
-  color = '#3b82f6',
-  comparisonColor = '#94a3b8',
-}: LineChartProps) {
-  const formatValue = (value: number) => {
-    if (value >= 1000000) {
-      return `${valuePrefix}${(value / 1000000).toFixed(1)}M`;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Set canvas size with device pixel ratio for sharp rendering
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    const width = rect.width;
+    const height = rect.height;
+    const padding = { top: 20, right: 20, bottom: 40, left: 60 };
+    const chartWidth = width - padding.left - padding.right;
+    const chartHeight = height - padding.top - padding.bottom;
+
+    // Clear canvas
+    ctx.clearRect(0, 0, width, height);
+
+    // Get data values
+    const values = revenueData.map(d => d.revenue);
+    const maxValue = Math.max(...values);
+    const minValue = Math.min(...values);
+    const valueRange = maxValue - minValue || 1;
+
+    // Draw grid lines and Y-axis labels
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.lineWidth = 1;
+    ctx.font = '12px Inter, sans-serif';
+    ctx.fillStyle = '#6b7280';
+    ctx.textAlign = 'right';
+
+    const gridLines = 5;
+    for (let i = 0; i <= gridLines; i++) {
+      const y = padding.top + (chartHeight / gridLines) * i;
+      const value = maxValue - (valueRange / gridLines) * i;
+      
+      ctx.beginPath();
+      ctx.moveTo(padding.left, y);
+      ctx.lineTo(width - padding.right, y);
+      ctx.stroke();
+      
+      ctx.fillText(`$${(value / 1000).toFixed(0)}k`, padding.left - 10, y + 4);
     }
-    if (value >= 1000) {
-      return `${valuePrefix}${(value / 1000).toFixed(1)}K`;
-    }
-    return `${valuePrefix}${value}`;
-  };
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-3">
-          <p className="text-sm font-medium text-gray-900 mb-1">{label}</p>
-          {payload.map((entry: any, index: number) => (
-            <p
-              key={index}
-              className="text-sm"
-              style={{ color: entry.color }}
-            >
-              {entry.name}: {valuePrefix}{entry.value.toLocaleString()}
-            </p>
-          ))}
-        </div>
-      );
-    }
-    return null;
-  };
+    // Draw X-axis labels
+    ctx.textAlign = 'center';
+    const pointSpacing = chartWidth / (revenueData.length - 1);
+    
+    revenueData.forEach((d, i) => {
+      const x = padding.left + i * pointSpacing;
+      ctx.fillText(d.month, x, height - padding.bottom + 20);
+    });
+
+    // Draw the line
+    ctx.beginPath();
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    revenueData.forEach((d, i) => {
+      const x = padding.left + i * pointSpacing;
+      const y = padding.top + chartHeight - ((d.revenue - minValue) / valueRange) * chartHeight;
+      
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    });
+    ctx.stroke();
+
+    // Draw gradient fill under the line
+    const gradient = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom);
+    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
+    gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+    ctx.beginPath();
+    revenueData.forEach((d, i) => {
+      const x = padding.left + i * pointSpacing;
+      const y = padding.top + chartHeight - ((d.revenue - minValue) / valueRange) * chartHeight;
+      
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    });
+    ctx.lineTo(padding.left + (revenueData.length - 1) * pointSpacing, height - padding.bottom);
+    ctx.lineTo(padding.left, height - padding.bottom);
+    ctx.closePath();
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    // Draw data points
+    revenueData.forEach((d, i) => {
+      const x = padding.left + i * pointSpacing;
+      const y = padding.top + chartHeight - ((d.revenue - minValue) / valueRange) * chartHeight;
+      
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#3b82f6';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+  }, []);
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">{title}</h3>
-      <div className="h-[300px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <RechartsLineChart
-            data={data}
-            margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis
-              dataKey="name"
-              tick={{ fontSize: 12, fill: '#6b7280' }}
-              tickLine={false}
-              axisLine={{ stroke: '#e5e7eb' }}
-            />
-            <YAxis
-              tick={{ fontSize: 12, fill: '#6b7280' }}
-              tickLine={false}
-              axisLine={{ stroke: '#e5e7eb' }}
-              tickFormatter={formatValue}
-            />
-            <Tooltip content={<CustomTooltip />} />
-            {showComparison && (
-              <Legend
-                wrapperStyle={{ fontSize: '12px' }}
-                iconType="line"
-              />
-            )}
-            <Line
-              type="monotone"
-              dataKey="value"
-              name="Current"
-              stroke={color}
-              strokeWidth={2}
-              dot={{ fill: color, strokeWidth: 2, r: 4 }}
-              activeDot={{ r: 6, strokeWidth: 0 }}
-            />
-            {showComparison && (
-              <Line
-                type="monotone"
-                dataKey="previousValue"
-                name="Previous"
-                stroke={comparisonColor}
-                strokeWidth={2}
-                strokeDasharray="5 5"
-                dot={{ fill: comparisonColor, strokeWidth: 2, r: 3 }}
-                activeDot={{ r: 5, strokeWidth: 0 }}
-              />
-            )}
-          </RechartsLineChart>
-        </ResponsiveContainer>
+    <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4">Revenue Trend</h3>
+      <div className="w-full h-64">
+        <canvas 
+          ref={canvasRef} 
+          className="w-full h-full"
+          style={{ width: '100%', height: '100%' }}
+        />
       </div>
     </div>
   );

@@ -1,48 +1,66 @@
-import { DataPoint } from '@/components/dashboard/LineChart';
-
-export const revenueData: DataPoint[] = [
-  { name: 'Jan', value: 42000, previousValue: 38000 },
-  { name: 'Feb', value: 48000, previousValue: 42000 },
-  { name: 'Mar', value: 45000, previousValue: 44000 },
-  { name: 'Apr', value: 52000, previousValue: 48000 },
-  { name: 'May', value: 58000, previousValue: 51000 },
-  { name: 'Jun', value: 64000, previousValue: 55000 },
-  { name: 'Jul', value: 71000, previousValue: 62000 },
+export const revenueData = [
+  { month: 'Jan', revenue: 45000 },
+  { month: 'Feb', revenue: 52000 },
+  { month: 'Mar', revenue: 48000 },
+  { month: 'Apr', revenue: 61000 },
+  { month: 'May', revenue: 55000 },
+  { month: 'Jun', revenue: 67000 },
+  { month: 'Jul', revenue: 72000 },
+  { month: 'Aug', revenue: 69000 },
+  { month: 'Sep', revenue: 78000 },
+  { month: 'Oct', revenue: 82000 },
+  { month: 'Nov', revenue: 79000 },
+  { month: 'Dec', revenue: 91000 },
 ];
 
-export const visitorsData: DataPoint[] = [
-  { name: 'Jan', value: 12400, previousValue: 10200 },
-  { name: 'Feb', value: 14800, previousValue: 11500 },
-  { name: 'Mar', value: 13200, previousValue: 12800 },
-  { name: 'Apr', value: 16500, previousValue: 14200 },
-  { name: 'May', value: 18900, previousValue: 15800 },
-  { name: 'Jun', value: 21200, previousValue: 17400 },
-  { name: 'Jul', value: 24500, previousValue: 19600 },
+export const visitorData = [
+  { month: 'Jan', visitors: 12500 },
+  { month: 'Feb', visitors: 14200 },
+  { month: 'Mar', visitors: 13800 },
+  { month: 'Apr', visitors: 16500 },
+  { month: 'May', visitors: 15200 },
+  { month: 'Jun', visitors: 18900 },
+  { month: 'Jul', visitors: 21000 },
+  { month: 'Aug', visitors: 19500 },
+  { month: 'Sep', visitors: 22800 },
+  { month: 'Oct', visitors: 24500 },
+  { month: 'Nov', visitors: 23200 },
+  { month: 'Dec', visitors: 27800 },
 ];
 
-export const statsData = [
-  {
-    title: 'Total Revenue',
-    value: '$71,240',
+export const statsData = {
+  totalRevenue: {
+    value: 739000,
     change: 12.5,
-    changeType: 'increase' as const,
+    label: 'Total Revenue',
+    prefix: '$',
   },
-  {
-    title: 'Active Users',
-    value: '24,521',
+  totalVisitors: {
+    value: 229900,
     change: 8.2,
-    changeType: 'increase' as const,
+    label: 'Total Visitors',
   },
-  {
-    title: 'Conversion Rate',
-    value: '3.24%',
-    change: -2.1,
-    changeType: 'decrease' as const,
+  conversionRate: {
+    value: 3.24,
+    change: -0.4,
+    label: 'Conversion Rate',
+    suffix: '%',
   },
-  {
-    title: 'Avg. Order Value',
-    value: '$142.50',
-    change: 4.8,
-    changeType: 'increase' as const,
+  avgOrderValue: {
+    value: 156.42,
+    change: 4.1,
+    label: 'Avg Order Value',
+    prefix: '$',
   },
+};
+
+export const transactionsData = [
+  { id: 'TXN001', customer: 'Alice Johnson', amount: 234.50, status: 'completed', date: '2024-01-15' },
+  { id: 'TXN002', customer: 'Bob Smith', amount: 189.00, status: 'completed', date: '2024-01-15' },
+  { id: 'TXN003', customer: 'Carol White', amount: 445.25, status: 'pending', date: '2024-01-14' },
+  { id: 'TXN004', customer: 'David Brown', amount: 92.80, status: 'completed', date: '2024-01-14' },
+  { id: 'TXN005', customer: 'Eva Martinez', amount: 567.00, status: 'failed', date: '2024-01-13' },
+  { id: 'TXN006', customer: 'Frank Lee', amount: 123.45, status: 'completed', date: '2024-01-13' },
+  { id: 'TXN007', customer: 'Grace Kim', amount: 298.90, status: 'pending', date: '2024-01-12' },
+  { id: 'TXN008', customer: 'Henry Wilson', amount: 412.00, status: 'completed', date: '2024-01-12' },
 ];

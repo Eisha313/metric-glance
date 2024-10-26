@@ -1,8 +1,59 @@
-export interface RevenueData {
-  month: string;
-  revenue: number;
-  visitors: number;
-}
+export const revenueData = [
+  { month: 'Jan', revenue: 12400 },
+  { month: 'Feb', revenue: 15800 },
+  { month: 'Mar', revenue: 14200 },
+  { month: 'Apr', revenue: 18900 },
+  { month: 'May', revenue: 21300 },
+  { month: 'Jun', revenue: 19800 },
+  { month: 'Jul', revenue: 24100 },
+  { month: 'Aug', revenue: 22600 },
+  { month: 'Sep', revenue: 26400 },
+  { month: 'Oct', revenue: 28900 },
+  { month: 'Nov', revenue: 31200 },
+  { month: 'Dec', revenue: 34500 },
+];
+
+export const visitorData = [
+  { month: 'Jan', visitors: 4200 },
+  { month: 'Feb', visitors: 5100 },
+  { month: 'Mar', visitors: 4800 },
+  { month: 'Apr', visitors: 6200 },
+  { month: 'May', visitors: 7100 },
+  { month: 'Jun', visitors: 6800 },
+  { month: 'Jul', visitors: 8200 },
+  { month: 'Aug', visitors: 7600 },
+  { month: 'Sep', visitors: 8900 },
+  { month: 'Oct', visitors: 9400 },
+  { month: 'Nov', visitors: 10200 },
+  { month: 'Dec', visitors: 11500 },
+];
+
+export const statsData = [
+  {
+    title: 'Total Revenue',
+    value: '$284,500',
+    change: 12.5,
+    changeType: 'increase' as const,
+  },
+  {
+    title: 'Total Visitors',
+    value: '89,200',
+    change: 8.2,
+    changeType: 'increase' as const,
+  },
+  {
+    title: 'Conversion Rate',
+    value: '3.24%',
+    change: -2.1,
+    changeType: 'decrease' as const,
+  },
+  {
+    title: 'Avg. Order Value',
+    value: '$156.80',
+    change: 4.7,
+    changeType: 'increase' as const,
+  },
+];
 
 export interface Transaction {
   id: string;
@@ -13,135 +64,69 @@ export interface Transaction {
   date: string;
 }
 
-export interface StatsData {
-  title: string;
-  value: string;
-  change: number;
-  changeType: 'increase' | 'decrease';
-  period: string;
-}
-
-export const revenueData: RevenueData[] = [
-  { month: 'Jan', revenue: 45000, visitors: 12400 },
-  { month: 'Feb', revenue: 52000, visitors: 14200 },
-  { month: 'Mar', revenue: 48000, visitors: 13100 },
-  { month: 'Apr', revenue: 61000, visitors: 15800 },
-  { month: 'May', revenue: 55000, visitors: 14900 },
-  { month: 'Jun', revenue: 67000, visitors: 17200 },
-  { month: 'Jul', revenue: 72000, visitors: 18500 },
-  { month: 'Aug', revenue: 69000, visitors: 17800 },
-  { month: 'Sep', revenue: 78000, visitors: 19200 },
-  { month: 'Oct', revenue: 82000, visitors: 20100 },
-  { month: 'Nov', revenue: 91000, visitors: 22400 },
-  { month: 'Dec', revenue: 98000, visitors: 24800 },
-];
-
-export const monthlyRevenueData = revenueData.map((d) => ({
-  label: d.month,
-  value: d.revenue,
-}));
-
-export const quarterlyRevenueData = [
-  { label: 'Q1', value: 145000, color: 'bg-blue-500' },
-  { label: 'Q2', value: 183000, color: 'bg-green-500' },
-  { label: 'Q3', value: 219000, color: 'bg-purple-500' },
-  { label: 'Q4', value: 271000, color: 'bg-orange-500' },
-];
-
-export const statsData: StatsData[] = [
+export const transactionsData: Transaction[] = [
   {
-    title: 'Total Revenue',
-    value: '$818,000',
-    change: 12.5,
-    changeType: 'increase',
-    period: 'vs last year',
-  },
-  {
-    title: 'Total Visitors',
-    value: '210,400',
-    change: 8.2,
-    changeType: 'increase',
-    period: 'vs last year',
-  },
-  {
-    title: 'Conversion Rate',
-    value: '3.24%',
-    change: 0.4,
-    changeType: 'increase',
-    period: 'vs last month',
-  },
-  {
-    title: 'Avg. Order Value',
-    value: '$284',
-    change: 2.1,
-    changeType: 'decrease',
-    period: 'vs last month',
-  },
-];
-
-export const transactions: Transaction[] = [
-  {
-    id: 'TXN001',
+    id: 'TXN-001',
     customer: 'John Smith',
-    email: 'john@example.com',
-    amount: 1250.00,
+    email: 'john.smith@email.com',
+    amount: 245.00,
     status: 'completed',
     date: '2024-01-15',
   },
   {
-    id: 'TXN002',
+    id: 'TXN-002',
     customer: 'Sarah Johnson',
-    email: 'sarah@example.com',
-    amount: 890.50,
+    email: 'sarah.j@email.com',
+    amount: 189.50,
     status: 'completed',
-    date: '2024-01-15',
+    date: '2024-01-14',
   },
   {
-    id: 'TXN003',
-    customer: 'Mike Wilson',
-    email: 'mike@example.com',
-    amount: 2100.00,
+    id: 'TXN-003',
+    customer: 'Michael Brown',
+    email: 'm.brown@email.com',
+    amount: 432.00,
     status: 'pending',
     date: '2024-01-14',
   },
   {
-    id: 'TXN004',
-    customer: 'Emily Brown',
-    email: 'emily@example.com',
-    amount: 450.75,
+    id: 'TXN-004',
+    customer: 'Emily Davis',
+    email: 'emily.d@email.com',
+    amount: 98.75,
     status: 'completed',
-    date: '2024-01-14',
+    date: '2024-01-13',
   },
   {
-    id: 'TXN005',
-    customer: 'David Lee',
-    email: 'david@example.com',
-    amount: 3200.00,
+    id: 'TXN-005',
+    customer: 'Robert Wilson',
+    email: 'r.wilson@email.com',
+    amount: 567.25,
     status: 'failed',
     date: '2024-01-13',
   },
   {
-    id: 'TXN006',
+    id: 'TXN-006',
     customer: 'Lisa Anderson',
-    email: 'lisa@example.com',
-    amount: 780.25,
+    email: 'lisa.a@email.com',
+    amount: 312.00,
     status: 'completed',
-    date: '2024-01-13',
+    date: '2024-01-12',
   },
   {
-    id: 'TXN007',
-    customer: 'Chris Taylor',
-    email: 'chris@example.com',
-    amount: 1890.00,
+    id: 'TXN-007',
+    customer: 'David Martinez',
+    email: 'd.martinez@email.com',
+    amount: 178.50,
     status: 'pending',
     date: '2024-01-12',
   },
   {
-    id: 'TXN008',
-    customer: 'Amanda White',
-    email: 'amanda@example.com',
-    amount: 560.00,
+    id: 'TXN-008',
+    customer: 'Jennifer Taylor',
+    email: 'j.taylor@email.com',
+    amount: 425.00,
     status: 'completed',
-    date: '2024-01-12',
+    date: '2024-01-11',
   },
 ];

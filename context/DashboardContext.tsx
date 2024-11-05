@@ -1,36 +1,56 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode } from 'react';
 
-export type DateRange = '7d' | '30d' | '90d' | '1y';
-
-interface DashboardState {
-  dateRange: DateRange;
-  setDateRange: (range: DateRange) => void;
-  isLoading: boolean;
-  setIsLoading: (loading: boolean) => void;
-  selectedMetric: string | null;
-  setSelectedMetric: (metric: string | null) => void;
+export interface DateRange {
+  start: Date;
+  end: Date;
+  label: string;
 }
 
-const DashboardContext = createContext<DashboardState | undefined>(undefined);
+export interface Filters {
+  metricType: string;
+  status: string;
+  searchQuery: string;
+}
+
+interface DashboardContextType {
+  dateRange: DateRange;
+  setDateRange: (range: DateRange) => void;
+  filters: Filters;
+  setFilters: (filters: Filters) => void;
+  isLoading: boolean;
+  setIsLoading: (loading: boolean) => void;
+}
+
+const DashboardContext = createContext<DashboardContextType | undefined>(undefined);
 
 export function DashboardProvider({ children }: { children: ReactNode }) {
-  const [dateRange, setDateRange] = useState<DateRange>('30d');
-  const [isLoading, setIsLoading] = useState(false);
-  const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
+  const [dateRange, setDateRange] = useState<DateRange>({
+    start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+    end: new Date(),
+    label: 'Last 30 days',
+  });
 
-  const value: DashboardState = {
-    dateRange,
-    setDateRange,
-    isLoading,
-    setIsLoading,
-    selectedMetric,
-    setSelectedMetric,
-  };
+  const [filters, setFilters] = useState<Filters>({
+    metricType: 'all',
+    status: 'all',
+    searchQuery: '',
+  });
+
+  const [isLoading, setIsLoading] = useState(false);
 
   return (
-    <DashboardContext.Provider value={value}>
+    <DashboardContext.Provider
+      value={{
+        dateRange,
+        setDateRange,
+        filters,
+        setFilters,
+        isLoading,
+        setIsLoading,
+      }}
+    >
       {children}
     </DashboardContext.Provider>
   );

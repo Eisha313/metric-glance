@@ -1,147 +1,156 @@
 'use client';
 
-import React, { useState, useCallback, useRef } from 'react';
-import LineChart from './LineChart';
-import BarChart from './BarChart';
-import ChartControls from './ChartControls';
-
-interface DataPoint {
-  name: string;
-  value: number;
-  previousValue?: number;
-}
+import React, { useState, useMemo, useCallback } from 'react';
+import { LineChart } from './LineChart';
+import { BarChart } from './BarChart';
+import { ChartControls } from './ChartControls';
+import { useChartExport } from '@/hooks/useChartExport';
+import { processChartData, calculateMovingAverage, type DataPoint } from '@/lib/chartUtils';
 
 interface InteractiveChartProps {
   title: string;
-  data: DataPoint[];
-  color?: string;
+  data: Record<string, DataPoint[]>;
   defaultChartType?: 'line' | 'bar';
+  showMovingAverage?: boolean;
+  movingAverageWindow?: number;
 }
 
-export default function InteractiveChart({
+export function InteractiveChart({
   title,
   data,
-  color = '#3B82F6',
   defaultChartType = 'line',
+  showMovingAverage = false,
+  movingAverageWindow = 7,
 }: InteractiveChartProps) {
   const [chartType, setChartType] = useState<'line' | 'bar'>(defaultChartType);
-  const [zoomLevel, setZoomLevel] = useState(1);
-  const [visibleRange, setVisibleRange] = useState({ start: 0, end: data.length });
-  const chartRef = useRef<HTMLDivElement>(null);
+  const [enableMovingAverage, setEnableMovingAverage] = useState(showMovingAverage);
+  const [selectedDatasets, setSelectedDatasets] = useState<Set<string>>(
+    new Set(Object.keys(data))
+  );
 
-  const handleZoomIn = useCallback(() => {
-    if (zoomLevel < 3) {
-      const newZoom = zoomLevel + 0.5;
-      setZoomLevel(newZoom);
-      const dataLength = data.length;
-      const visibleCount = Math.max(3, Math.floor(dataLength / newZoom));
-      const center = Math.floor((visibleRange.start + visibleRange.end) / 2);
-      const newStart = Math.max(0, center - Math.floor(visibleCount / 2));
-      const newEnd = Math.min(dataLength, newStart + visibleCount);
-      setVisibleRange({ start: newStart, end: newEnd });
-    }
-  }, [zoomLevel, data.length, visibleRange]);
+  const { chartRef, exportToPNG, exportToCSV, isExporting } = useChartExport();
 
-  const handleZoomOut = useCallback(() => {
-    if (zoomLevel > 1) {
-      const newZoom = zoomLevel - 0.5;
-      setZoomLevel(newZoom);
-      const dataLength = data.length;
-      const visibleCount = Math.min(dataLength, Math.floor(dataLength / newZoom));
-      const center = Math.floor((visibleRange.start + visibleRange.end) / 2);
-      const newStart = Math.max(0, center - Math.floor(visibleCount / 2));
-      const newEnd = Math.min(dataLength, newStart + visibleCount);
-      setVisibleRange({ start: newStart, end: newEnd });
-    }
-  }, [zoomLevel, data.length, visibleRange]);
+  const processedData = useMemo(() => {
+    const filteredData: Record<string, DataPoint[]> = {};
+    
+    Object.entries(data).forEach(([key, points]) => {
+      if (selectedDatasets.has(key)) {
+        if (enableMovingAverage) {
+          const values = points.map(p => p.value);
+          const smoothed = calculateMovingAverage(values, movingAverageWindow);
+          filteredData[key] = points.map((point, i) => ({
+            ...point,
+            value: smoothed[i],
+          }));
+        } else {
+          filteredData[key] = points;
+        }
+      }
+    });
 
-  const handleReset = useCallback(() => {
-    setZoomLevel(1);
-    setVisibleRange({ start: 0, end: data.length });
-  }, [data.length]);
+    return processChartData(filteredData);
+  }, [data, selectedDatasets, enableMovingAverage, movingAverageWindow]);
 
-  const handleExport = useCallback(() => {
-    const exportData = {
-      title,
-      exportDate: new Date().toISOString(),
-      data: data.slice(visibleRange.start, visibleRange.end),
-    };
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${title.toLowerCase().replace(/\s+/g, '-')}-chart-data.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }, [title, data, visibleRange]);
+  const toggleDataset = useCallback((datasetKey: string) => {
+    setSelectedDatasets(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(datasetKey)) {
+        if (newSet.size > 1) {
+          newSet.delete(datasetKey);
+        }
+      } else {
+        newSet.add(datasetKey);
+      }
+      return newSet;
+    });
+  }, []);
 
-  const visibleData = data.slice(visibleRange.start, visibleRange.end);
+  const handleExportPNG = useCallback(() => {
+    exportToPNG(`${title.toLowerCase().replace(/\s+/g, '-')}-chart`);
+  }, [exportToPNG, title]);
+
+  const handleExportCSV = useCallback(() => {
+    const csvData = Object.entries(data).flatMap(([label, points]) =>
+      points.map(point => ({
+        dataset: label,
+        date: point.date,
+        value: point.value,
+      }))
+    );
+    exportToCSV(csvData, `${title.toLowerCase().replace(/\s+/g, '-')}-data`);
+  }, [exportToCSV, data, title]);
+
+  const datasetKeys = Object.keys(data);
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-      <div className="flex items-center justify-between mb-2">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-        {zoomLevel > 1 && (
-          <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
-            {zoomLevel.toFixed(1)}x zoom
-          </span>
-        )}
+        <ChartControls
+          chartType={chartType}
+          onChartTypeChange={setChartType}
+          onExportPNG={handleExportPNG}
+          onExportCSV={handleExportCSV}
+          isExporting={isExporting}
+        />
       </div>
-      
-      <ChartControls
-        onZoomIn={handleZoomIn}
-        onZoomOut={handleZoomOut}
-        onReset={handleReset}
-        onExport={handleExport}
-        chartType={chartType}
-        onChartTypeChange={setChartType}
-      />
-      
-      <div ref={chartRef} className="transition-all duration-300">
+
+      {datasetKeys.length > 1 && (
+        <div className="flex flex-wrap gap-2 mb-4">
+          {datasetKeys.map((key, index) => (
+            <button
+              key={key}
+              onClick={() => toggleDataset(key)}
+              className={`px-3 py-1 text-sm rounded-full transition-colors ${
+                selectedDatasets.has(key)
+                  ? 'bg-blue-100 text-blue-700 border border-blue-300'
+                  : 'bg-gray-100 text-gray-500 border border-gray-200'
+              }`}
+              aria-pressed={selectedDatasets.has(key)}
+            >
+              {key}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="flex items-center gap-4 mb-4">
+        <label className="flex items-center gap-2 text-sm text-gray-600">
+          <input
+            type="checkbox"
+            checked={enableMovingAverage}
+            onChange={(e) => setEnableMovingAverage(e.target.checked)}
+            className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          />
+          Show {movingAverageWindow}-day moving average
+        </label>
+      </div>
+
+      <div ref={chartRef} className="h-80">
         {chartType === 'line' ? (
-          <LineChart data={visibleData} color={color} />
+          <LineChart
+            labels={processedData.labels}
+            datasets={processedData.datasets}
+          />
         ) : (
-          <BarChart data={visibleData} color={color} />
+          <BarChart
+            labels={processedData.labels}
+            datasets={processedData.datasets}
+          />
         )}
       </div>
-      
-      {visibleRange.end - visibleRange.start < data.length && (
-        <div className="mt-4 flex items-center justify-center">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                const shift = Math.floor((visibleRange.end - visibleRange.start) / 2);
-                const newStart = Math.max(0, visibleRange.start - shift);
-                const newEnd = newStart + (visibleRange.end - visibleRange.start);
-                setVisibleRange({ start: newStart, end: newEnd });
-              }}
-              disabled={visibleRange.start === 0}
-              className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <span className="text-xs text-gray-500">
-              Showing {visibleRange.start + 1}-{visibleRange.end} of {data.length}
-            </span>
-            <button
-              onClick={() => {
-                const shift = Math.floor((visibleRange.end - visibleRange.start) / 2);
-                const newEnd = Math.min(data.length, visibleRange.end + shift);
-                const newStart = newEnd - (visibleRange.end - visibleRange.start);
-                setVisibleRange({ start: newStart, end: newEnd });
-              }}
-              disabled={visibleRange.end === data.length}
-              className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
+
+      {processedData.datasets.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-4 justify-center">
+          {processedData.datasets.map((dataset) => (
+            <div key={dataset.label} className="flex items-center gap-2">
+              <span
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: dataset.color }}
+              />
+              <span className="text-sm text-gray-600">{dataset.label}</span>
+            </div>
+          ))}
         </div>
       )}
     </div>

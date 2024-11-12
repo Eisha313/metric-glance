@@ -2,45 +2,170 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 248 250 252;
-    --foreground: 30 41 59;
-  }
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
 
-  body {
-    @apply bg-dashboard-bg text-dashboard-text antialiased;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
   }
 }
 
-@layer components {
-  .card {
-    @apply bg-dashboard-card rounded-lg border border-dashboard-border shadow-card;
-  }
-
-  .card-hover {
-    @apply transition-shadow duration-200 hover:shadow-card-hover;
-  }
-
-  .stat-positive {
-    @apply text-success;
-  }
-
-  .stat-negative {
-    @apply text-danger;
-  }
-
-  .btn-primary {
-    @apply bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition-colors;
-  }
-
-  .btn-secondary {
-    @apply bg-dashboard-card text-dashboard-text px-4 py-2 rounded-md border border-dashboard-border hover:bg-gray-50 transition-colors;
-  }
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Focus visible styles for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Remove outline for mouse users */
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Smooth transitions for interactive elements */
+@layer components {
+  .transition-base {
+    @apply transition-all duration-200 ease-in-out;
+  }
+  
+  .transition-colors-base {
+    @apply transition-colors duration-150 ease-in-out;
+  }
+
+  .hover-lift {
+    @apply transition-transform duration-200 ease-out hover:-translate-y-0.5;
+  }
+
+  .hover-scale {
+    @apply transition-transform duration-150 ease-out hover:scale-105 active:scale-95;
+  }
+
+  .animate-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .slide-in-bottom {
+    animation: slideInBottom 0.3s ease-out;
+  }
+
+  .slide-in-right {
+    animation: slideInRight 0.2s ease-out;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInBottom {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Skeleton loading animation */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f1f5f9 25%,
+    #e2e8f0 50%,
+    #f1f5f9 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Chart tooltip animation */
+.chart-tooltip {
+  animation: fadeIn 0.15s ease-out;
+}
+
+/* Table row hover effect */
+.table-row-hover {
+  @apply transition-colors duration-100 ease-in-out;
+}
+
+.table-row-hover:hover {
+  @apply bg-gray-50;
+}
+
+/* Card shadow transition */
+.card-shadow {
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.card-shadow:hover {
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
